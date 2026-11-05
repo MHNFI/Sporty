@@ -74,8 +74,8 @@
                 
                 <!-- Links -->
                 <div class="hidden md:flex space-x-8">
-                    <a href="#" class="text-sm font-medium text-gray-900 dark:text-white hover:text-brand-orange dark:hover:text-brand-orange" onclick="showView('shop');return false;">Beranda</a>
-                    <a href="#" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-brand-orange dark:hover:text-brand-orange" onclick="showView('shop');return false;">Katalog</a>
+                    <a href="#" class="text-sm font-medium text-gray-900 dark:text-white hover:text-brand-orange dark:hover:text-brand-orange" id="nav-home" onclick="showView('shop');return false;">Beranda</a>
+                    <a href="#" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-brand-orange dark:hover:text-brand-orange" id="nav-catalog" onclick="location.href='katalog_sportify.html';return false;">Katalog</a>
                     <a href="#" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-brand-orange dark:hover:text-brand-orange">Tentang</a>
                 </div>
                 
@@ -98,10 +98,10 @@
                         <!-- Dropdown Menu -->
                         <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-100 dark:border-gray-700 hidden py-1 z-50">
                             <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-                                <p class="text-sm font-bold text-gray-900 dark:text-white">Halo, Admin</p>
-                                <p class="text-[10px] text-gray-500 dark:text-gray-400">admin@sportify.com</p>
+                                <p id="profile-greeting" class="text-sm font-bold text-gray-900 dark:text-white">Halo, Admin</p>
+                                <p id="profile-email" class="text-[10px] text-gray-500 dark:text-gray-400">admin@sportify.com</p>
                             </div>
-                            <a href="#" class="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Pengaturan Akun</a>
+                            <a href="#" class="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="openAccountModal();return false;">Pengaturan Akun</a>
                             <a href="#" class="block px-4 py-2.5 text-sm text-red-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-t border-gray-50 dark:border-gray-700/50">Keluar</a>
                         </div>
                     </div>
@@ -344,6 +344,34 @@
             </form>
         </div>
 
+        <!-- 4. Account Settings Modal -->
+        <div id="account-modal" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Pengaturan Akun</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="handleAccountSubmit(event)" class="p-6 space-y-4">
+                <div class="flex items-center gap-4">
+                    <div id="acc-avatar" class="w-14 h-14 rounded-full bg-brand-orange text-white font-bold text-lg flex items-center justify-center">AD</div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Inisial avatar mengikuti nama akunmu.</p>
+                </div>
+                <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama *</label><input type="text" id="acc-name" required maxlength="40" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors"></div>
+                <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email *</label><input type="email" id="acc-email" required class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors"></div>
+                <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">No. Telepon</label><input type="tel" id="acc-phone" placeholder="08xxxxxxxxxx" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors"></div>
+                <div class="pt-2 border-t border-gray-100 dark:border-gray-700">
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Ubah Password <span class="text-xs font-normal text-gray-400">(opsional)</span></p>
+                    <div class="space-y-3">
+                        <input type="password" id="acc-pass" autocomplete="new-password" placeholder="Password baru (min. 8 karakter)" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors">
+                        <input type="password" id="acc-pass2" autocomplete="new-password" placeholder="Ulangi password baru" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors">
+                    </div>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-100 dark:border-gray-700">
+                    <button type="button" onclick="closeModals()" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-orange text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors">Simpan</button>
+                </div>
+            </form>
+        </div>
+
         <!-- 3. Detail Product Modal -->
         <div id="detail-modal" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform overflow-hidden relative">
             <button onclick="closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-white dark:bg-gray-800 rounded-full w-8 h-8 flex items-center justify-center z-10 shadow-sm transition-colors"><i class="fas fa-times"></i></button>
@@ -391,7 +419,7 @@
     <!-- ========================================== -->
     <script>
         // --- State Management ---
-        let products = [
+        const defaultProducts = [
             {
                 id: 1,
                 name: 'Haze Vision 1.0',
@@ -421,6 +449,11 @@
             }
         ];
 
+        let products = (() => {
+            try { const saved = JSON.parse(localStorage.getItem('sportify_products')); return Array.isArray(saved) ? saved : defaultProducts; } catch (e) { return defaultProducts; }
+        })();
+        const saveProducts = () => { try { localStorage.setItem('sportify_products', JSON.stringify(products)); } catch (e) {} };
+
         let currentEditId = null; // null = Add Mode, number = Edit Mode
         let currentTargetId = null; // Digunakan untuk modal diskon/detail
 
@@ -443,6 +476,7 @@
             const emptyState = document.getElementById('empty-state');
             
             container.innerHTML = ''; // Kosongkan DOM
+            saveProducts();
             renderCart();
 
             if (products.length === 0) {
@@ -523,7 +557,7 @@
         
         const openModal = (modalId) => {
             // Sembunyikan semua modal
-            ['product-modal', 'discount-modal', 'detail-modal'].forEach(id => {
+            ['product-modal', 'discount-modal', 'detail-modal', 'account-modal'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
                 document.getElementById(id).classList.remove('scale-100');
             });
@@ -551,7 +585,7 @@
             overlay.classList.remove('opacity-100');
             overlay.classList.add('opacity-0');
             
-            ['product-modal', 'discount-modal', 'detail-modal'].forEach(id => {
+            ['product-modal', 'discount-modal', 'detail-modal', 'account-modal'].forEach(id => {
                 document.getElementById(id).classList.remove('scale-100');
                 document.getElementById(id).classList.add('scale-95');
             });
@@ -737,9 +771,16 @@
         let cart = loadCart(); // [{id, qty, checked}]
 
         const showView = (view) => {
-            const isCart = view === 'cart';
-            document.getElementById('hero').classList.toggle('hidden', isCart);
-            document.getElementById('shop-view').classList.toggle('hidden', isCart);
+            const isCart = view === 'cart', isCatalog = false, isShop = !isCart;
+            
+            
+            [['nav-home', isShop], ['nav-catalog', isCatalog]].forEach(([id, on]) => {
+                const el = document.getElementById(id);
+                ['text-gray-900', 'dark:text-white'].forEach(c => el.classList.toggle(c, on));
+                ['text-gray-600', 'dark:text-gray-400'].forEach(c => el.classList.toggle(c, !on));
+            });
+            document.getElementById('hero').classList.toggle('hidden', !isShop);
+            document.getElementById('shop-view').classList.toggle('hidden', !isShop);
             document.getElementById('cart-view').classList.toggle('hidden', !isCart);
             renderCart();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -846,6 +887,48 @@
             document.querySelectorAll('.select-all').forEach(el => el.checked = allChecked);
         };
 
+        // --- Account Settings ---
+        let profile = Object.assign({ name: 'Admin', email: 'admin@sportify.com', phone: '' }, (() => {
+            try { return JSON.parse(localStorage.getItem('sportify_profile')) || {}; } catch (e) { return {}; }
+        })());
+
+        const initials = (name) => name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'AD';
+
+        const renderProfile = () => {
+            document.getElementById('profile-greeting').textContent = `Halo, ${profile.name}`;
+            document.getElementById('profile-email').textContent = profile.email;
+        };
+
+        const openAccountModal = () => {
+            profileDropdown.classList.add('hidden');
+            document.getElementById('acc-name').value = profile.name;
+            document.getElementById('acc-email').value = profile.email;
+            document.getElementById('acc-phone').value = profile.phone;
+            document.getElementById('acc-pass').value = '';
+            document.getElementById('acc-pass2').value = '';
+            document.getElementById('acc-avatar').textContent = initials(profile.name);
+            openModal('account-modal');
+        };
+
+        const handleAccountSubmit = (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('acc-pass').value;
+            const pass2 = document.getElementById('acc-pass2').value;
+            if (pass || pass2) {
+                if (pass.length < 8) { showToast('Password minimal 8 karakter.'); return; }
+                if (pass !== pass2) { showToast('Konfirmasi password tidak cocok.'); return; }
+            }
+            profile = {
+                name: document.getElementById('acc-name').value.trim(),
+                email: document.getElementById('acc-email').value.trim(),
+                phone: document.getElementById('acc-phone').value.trim()
+            };
+            try { localStorage.setItem('sportify_profile', JSON.stringify(profile)); } catch (err) {} // password sengaja tidak disimpan
+            renderProfile();
+            closeModals();
+            showToast(pass ? 'Akun & password diperbarui (simulasi).' : 'Pengaturan akun berhasil disimpan.');
+        };
+
         // --- Theme & Profile Logic ---
         const htmlTag = document.documentElement;
         const themeToggleBtn = document.getElementById('dark-mode-toggle');
@@ -895,6 +978,8 @@
         // Inisialisasi awal
         window.onload = () => {
             initTheme();
+            if (location.hash === '#cart') showView('cart');
+            renderProfile();
             renderProducts();
         };
         

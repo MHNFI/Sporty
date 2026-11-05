@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katalog | SPORTIFY.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { brand: { dark: '#1b2234', orange: '#ff5a1f' } } } } }
+</script>
+<style>
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+body.locked { overflow: hidden; }
+</style>
+</head>
+<body class="bg-white dark:bg-gray-900 font-sans text-gray-900 dark:text-gray-100 antialiased transition-colors duration-300">
+
+<nav class="sticky top-0 z-30 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-100 dark:border-gray-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <a href="admin_dashboard_sportify.html" class="text-2xl font-extrabold tracking-tight">SPORTIFY<span class="text-brand-orange">.</span></a>
+    <div class="hidden md:flex gap-8 text-sm font-medium">
+      <a href="admin_dashboard_sportify.html" class="text-gray-500 dark:text-gray-400 hover:text-brand-orange">Beranda</a>
+      <a href="katalog_sportify.html" class="text-gray-900 dark:text-white">Katalog</a>
+      <a href="#" class="text-gray-500 dark:text-gray-400 hover:text-brand-orange">Tentang</a>
+    </div>
+    <div class="flex items-center gap-5">
+      <button id="theme-btn" aria-label="Ganti tema" class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"><i id="theme-icon" class="fas fa-moon text-lg"></i></button>
+      <a href="admin_dashboard_sportify.html#cart" aria-label="Keranjang" class="relative text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+        <i class="fas fa-shopping-cart text-lg"></i>
+        <span id="cart-badge" class="absolute -top-2 -right-2 bg-brand-orange text-white text-[10px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 min-h-[70vh]">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <h1 class="text-5xl sm:text-7xl font-extrabold tracking-tighter leading-none">Katalog</h1>
+      <p id="count" class="mt-3 text-gray-500 dark:text-gray-400"></p>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex items-center">
+        <input id="search" type="search" placeholder="Cari sepatu" aria-label="Cari sepatu" oninput="st.q=this.value.trim().toLowerCase();render()" class="w-0 opacity-0 transition-all duration-300 bg-transparent border-b border-gray-300 dark:border-gray-600 py-1 text-sm focus:outline-none focus:border-brand-orange">
+        <button onclick="toggleSearch()" aria-label="Cari" class="w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center"><i class="fas fa-search"></i></button>
+      </div>
+      <button onclick="openDrawer()" class="h-10 px-5 rounded-full border border-gray-300 dark:border-gray-600 text-sm font-semibold hover:border-gray-900 dark:hover:border-white transition-colors flex items-center gap-2"><i class="fas fa-sliders-h text-xs"></i> Filter</button>
+    </div>
+  </div>
+
+  <div id="index" class="mt-10 flex gap-x-8 gap-y-3 flex-wrap border-b border-gray-200 dark:border-gray-800 pb-4"></div>
+  <div id="chips" class="mt-4 flex flex-wrap gap-2 empty:hidden"></div>
+  <div id="sections" class="mt-12 space-y-20"></div>
+
+  <div id="empty" class="hidden text-center py-24">
+    <p class="text-2xl font-bold">Tidak ada sepatu yang cocok</p>
+    <p class="mt-2 text-gray-500 dark:text-gray-400">Ubah kata kunci atau longgarkan filter.</p>
+    <button onclick="resetAll()" class="mt-6 px-6 py-2.5 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold">Reset filter</button>
+  </div>
+</main>
+
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8 text-xs text-gray-500 dark:text-gray-400">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between gap-3">
+    <p>© 2026 SPORTIFY, Inc. Hak cipta dilindungi undang-undang.</p>
+    <div class="flex gap-5"><a href="#" class="hover:text-gray-900 dark:hover:text-white">Syarat Penjualan</a><a href="#" class="hover:text-gray-900 dark:hover:text-white">Kebijakan Privasi</a></div>
+  </div>
+</footer>
+
+<!-- Filter drawer -->
+<div id="veil" onclick="closeAll()" class="fixed inset-0 z-40 bg-gray-900/50 hidden"></div>
+<aside id="drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-white dark:bg-gray-900 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col" aria-label="Filter">
+  <div class="flex items-center justify-between px-6 h-16 border-b border-gray-100 dark:border-gray-800">
+    <h2 class="font-bold text-lg">Filter</h2>
+    <button onclick="closeAll()" aria-label="Tutup" class="text-gray-400 hover:text-gray-900 dark:hover:text-white"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-6 space-y-8">
+    <div>
+      <h3 class="font-semibold mb-3">Rentang harga (Rp)</h3>
+      <div class="flex items-center gap-2">
+        <input id="min" type="number" min="0" placeholder="Min" oninput="st.min=parseInt(this.value)||0;render()" class="w-full border border-gray-300 dark:border-gray-600 bg-transparent rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange">
+        <span class="text-gray-400">-</span>
+        <input id="max" type="number" min="0" placeholder="Max" oninput="st.max=parseInt(this.value)||Infinity;render()" class="w-full border border-gray-300 dark:border-gray-600 bg-transparent rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange">
+      </div>
+    </div>
+    <label class="flex items-center justify-between cursor-pointer"><span class="font-semibold">Hanya yang diskon</span><input id="sale" type="checkbox" class="w-5 h-5 accent-orange-500" onchange="st.sale=this.checked;render()"></label>
+    <div>
+      <h3 class="font-semibold mb-3">Urutkan</h3>
+      <select id="sort" onchange="st.sort=this.value;render()" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange">
+        <option value="default">Rekomendasi</option><option value="newest">Terbaru</option><option value="price-asc">Harga terendah</option><option value="price-desc">Harga tertinggi</option><option value="discount">Diskon terbesar</option><option value="name">Nama A-Z</option>
+      </select>
+    </div>
+  </div>
+  <div class="p-6 border-t border-gray-100 dark:border-gray-800 flex gap-3">
+    <button onclick="resetAll()" class="px-5 py-3 rounded-full border border-gray-300 dark:border-gray-600 text-sm font-semibold">Reset</button>
+    <button id="apply" onclick="closeAll()" class="flex-1 py-3 rounded-full bg-brand-orange hover:bg-orange-600 text-white text-sm font-bold transition-colors">Lihat produk</button>
+  </div>
+</aside>
+
+<!-- Detail -->
+<div id="detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div onclick="closeAll()" class="absolute inset-0 bg-gray-900/60"></div>
+  <div class="relative bg-white dark:bg-gray-800 rounded-3xl w-full max-w-3xl overflow-hidden grid sm:grid-cols-2 max-h-[90vh] overflow-y-auto">
+    <div class="bg-gray-100 dark:bg-gray-700 flex items-center justify-center p-8"><img id="d-img" alt="" class="w-full rounded-2xl -rotate-12 mix-blend-multiply dark:mix-blend-normal shadow-xl"></div>
+    <div class="p-8 flex flex-col">
+      <button onclick="closeAll()" aria-label="Tutup" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 dark:bg-gray-800/80 text-gray-500"><i class="fas fa-times"></i></button>
+      <p id="d-cat" class="text-sm text-gray-500 dark:text-gray-400"></p>
+      <h2 id="d-name" class="text-3xl font-extrabold tracking-tight mt-1"></h2>
+      <p id="d-desc" class="mt-4 text-gray-600 dark:text-gray-300 text-sm leading-relaxed"></p>
+      <div id="d-price" class="mt-6"></div>
+      <button id="d-add" class="mt-auto pt-0 w-full py-3 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-brand-orange dark:hover:bg-brand-orange hover:text-white transition-colors"><i class="fas fa-cart-plus mr-2"></i>Tambah ke keranjang</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-5 right-5 z-[60] translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-5 py-3 rounded-lg shadow-2xl text-sm font-medium border-l-4 border-brand-orange"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : d; } catch (e) { return d; } };
+const defaults = [
+  { id: 1, name: 'Haze Vision 1.0', category: 'Daily Trainer', originalPrice: 549000, discountPercent: 0, description: 'Sepatu lari harian dengan bantalan empuk dan upper breathable, nyaman untuk latihan rutin.', image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=400&q=80' },
+  { id: 2, name: 'Enerpro Zenith', category: 'Marathon / Long Run', originalPrice: 699000, discountPercent: 15, description: 'Dirancang untuk jarak jauh dengan midsole responsif dan bobot ringan agar tetap kuat sampai kilometer akhir.', image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=400&q=80' },
+  { id: 3, name: 'Gel-Kayano™ 33', category: 'Premium Running', originalPrice: 2599000, discountPercent: 10, description: 'Sepatu premium dengan bantalan GEL dan dukungan ekstra untuk kenyamanan di setiap langkah.', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80' }
+];
+let products = load('sportify_products', defaults);
+let cart = load('sportify_cart', []);
+const fallback = 'https://placehold.co/400x400/f3f4f6/a1a1aa?text=No+Image';
+const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const fp = (p) => Math.round(p.originalPrice * (1 - p.discountPercent / 100));
+const pad = (n) => String(n).padStart(2, '0');
+const st = { cat: 'all', q: '', min: 0, max: Infinity, sale: false, sort: 'default' };
+const sorters = {
+  newest: (a, b) => b.id - a.id, 'price-asc': (a, b) => fp(a) - fp(b), 'price-desc': (a, b) => fp(b) - fp(a),
+  discount: (a, b) => b.discountPercent - a.discountPercent, name: (a, b) => a.name.localeCompare(b.name)
+};
+
+const setCat = (k) => { st.cat = k; render(); };
+const matches = (p) => {
+  const price = fp(p);
+  const text = `${p.name} ${p.category} ${p.description || ''}`.toLowerCase();
+  return (!st.q || text.includes(st.q)) && price >= st.min && price <= st.max && (!st.sale || p.discountPercent > 0);
+};
+
+const card = (p) => `
+  <article class="group">
+    <div onclick="openDetail(${p.id})" class="relative aspect-[4/5] rounded-3xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center cursor-pointer overflow-hidden">
+      <img src="${esc(p.image) || fallback}" alt="${esc(p.name)}" onerror="this.src='${fallback}'" class="w-4/5 rounded-2xl -rotate-12 group-hover:rotate-0 group-hover:-translate-y-2 transition duration-500 mix-blend-multiply dark:mix-blend-normal shadow-xl">
+      <button onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Tambah ${esc(p.name)} ke keranjang" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 flex items-center justify-center sm:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"><i class="fas fa-plus"></i></button>
+    </div>
+    <div class="mt-3 px-1">
+      <h3 class="font-bold leading-tight">${esc(p.name)}</h3>
+      <p class="text-sm text-gray-500 dark:text-gray-400">${esc(p.category)}</p>
+      <p class="mt-1">${priceHTML(p)}</p>
+    </div>
+  </article>`;
+
+const priceHTML = (p) => p.discountPercent > 0
+  ? `<span class="font-bold text-brand-orange">${fmt(fp(p))}</span> <span class="text-sm text-gray-400 line-through ml-1">${fmt(p.originalPrice)}</span> <span class="text-xs font-semibold text-brand-orange ml-1">-${p.discountPercent}%</span>`
+  : `<span class="font-bold">${fmt(p.originalPrice)}</span>`;
+
+const render = () => {
+  const cats = [...new Set(products.map(p => p.category))];
+  if (st.cat !== 'all' && !cats.includes(st.cat)) st.cat = 'all';
+  $('index').innerHTML = [['all', 'Semua', products.length], ...cats.map((c, i) => [c, `${pad(i + 1)}  ${c}`, products.filter(p => p.category === c).length])]
+    .map(([k, label, n]) => `<button data-k="${esc(k)}" onclick="setCat(this.dataset.k)" class="text-sm pb-1 border-b-2 transition-colors ${st.cat === k ? 'border-brand-orange font-bold' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}">${esc(label)} <span class="text-gray-400 font-normal">${n}</span></button>`).join('');
+
+  let shown = 0;
+  $('sections').innerHTML = cats.map((c, i) => {
+    if (st.cat !== 'all' && st.cat !== c) return '';
+    const list = products.filter(p => p.category === c && matches(p));
+    if (sorters[st.sort]) list.sort(sorters[st.sort]);
+    if (!list.length) return '';
+    shown += list.length;
+    return `<section class="grid lg:grid-cols-[260px_1fr] gap-8">
+      <div class="lg:sticky lg:top-24 self-start">
+        <p class="text-7xl font-extrabold tracking-tighter leading-none text-gray-200 dark:text-gray-700">${pad(i + 1)}</p>
+        <h2 class="mt-3 text-2xl font-bold tracking-tight">${esc(c)}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400">${list.length} produk</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-10">${list.map(card).join('')}</div>
+    </section>`;
+  }).join('');
+
+  $('empty').classList.toggle('hidden', shown > 0);
+  $('count').textContent = `${shown} sepatu lari`;
+  $('apply').textContent = shown ? `Lihat ${shown} produk` : 'Tidak ada hasil';
+
+  const chip = (label, fn) => `<button onclick="${fn}" class="text-xs font-medium px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">${label} <i class="fas fa-times ml-1 text-[10px]"></i></button>`;
+  $('chips').innerHTML = [
+    st.q && chip(`"${esc(st.q)}"`, "clearQ()"),
+    (st.min || st.max !== Infinity) && chip(`Harga ${st.min ? fmt(st.min) : '0'} - ${st.max !== Infinity ? fmt(st.max) : '...'}`, "clearPrice()"),
+    st.sale && chip('Diskon', "clearSale()")
+  ].filter(Boolean).join('');
+  $('cart-badge').textContent = cart.length > 99 ? '99+' : cart.length;
+};
+
+const clearQ = () => { st.q = ''; $('search').value = ''; render(); };
+const clearPrice = () => { st.min = 0; st.max = Infinity; $('min').value = ''; $('max').value = ''; render(); };
+const clearSale = () => { st.sale = false; $('sale').checked = false; render(); };
+const resetAll = () => { st.cat = 'all'; st.sort = 'default'; $('sort').value = 'default'; clearQ(); clearPrice(); clearSale(); };
+
+const toggleSearch = () => {
+  const el = $('search'); const open = el.classList.contains('w-0');
+  el.classList.toggle('w-0', !open); el.classList.toggle('opacity-0', !open);
+  el.classList.toggle('w-40', open); el.classList.toggle('sm:w-56', open);
+  if (open) el.focus(); else clearQ();
+};
+
+const lock = (on) => document.body.classList.toggle('locked', on);
+const openDrawer = () => { $('veil').classList.remove('hidden'); $('drawer').classList.remove('translate-x-full'); lock(true); };
+const closeAll = () => {
+  $('veil').classList.add('hidden'); $('drawer').classList.add('translate-x-full');
+  $('detail').classList.add('hidden'); $('detail').classList.remove('flex'); lock(false);
+};
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+
+const openDetail = (id) => {
+  const p = products.find(x => x.id === id); if (!p) return;
+  $('d-img').src = p.image || fallback; $('d-img').onerror = function () { this.src = fallback; };
+  $('d-cat').textContent = p.category; $('d-name').textContent = p.name;
+  $('d-desc').textContent = p.description || 'Belum ada deskripsi.';
+  $('d-price').innerHTML = priceHTML(p);
+  $('d-add').onclick = () => addToCart(p.id);
+  $('detail').classList.remove('hidden'); $('detail').classList.add('flex'); lock(true);
+};
+
+let toastTimer;
+const toast = (msg) => {
+  const t = $('toast'); t.textContent = msg; t.classList.remove('translate-y-20', 'opacity-0');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+};
+
+const addToCart = (id) => {
+  cart = load('sportify_cart', []); // baca ulang agar sinkron dengan halaman dashboard
+  const p = products.find(x => x.id === id); const item = cart.find(c => c.id === id);
+  if (item) item.qty = Math.min(99, item.qty + 1); else cart.push({ id, qty: 1, checked: true });
+  try { localStorage.setItem('sportify_cart', JSON.stringify(cart)); } catch (e) {}
+  $('cart-badge').textContent = cart.length;
+  toast(`"${p.name}" ditambahkan ke keranjang.`);
+};
+
+// Tema (berbagi preferensi dengan dashboard)
+const root = document.documentElement;
+const applyTheme = (dark) => { root.classList.toggle('dark', dark); $('theme-icon').className = `fas ${dark ? 'fa-sun' : 'fa-moon'} text-lg`; };
+let saved = null; try { saved = localStorage.getItem('theme'); } catch (e) {}
+applyTheme(saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches));
+$('theme-btn').onclick = () => { const dark = !root.classList.contains('dark'); applyTheme(dark); try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {} };
+
+render();
+</script>
+</body>
+</html>
