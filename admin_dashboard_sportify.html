@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SPORTIFY.</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#1b2234', // Biru gelap untuk Hero
+                            orange: '#ff5a1f', // Oranye aksen
+                            gray: '#f5f5f5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth Fade for Modals & Toasts */
+        .fade-in { animation: fadeIn 0.2s ease-in-out forwards; }
+        .fade-out { animation: fadeOut 0.2s ease-in-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        /* Prevent background scroll when modal is open */
+        body.modal-open { overflow: hidden; }
+        
+        /* Card Hover Effects */
+        .product-card { transition: all 0.3s ease; }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 font-sans text-gray-800 dark:text-gray-100 antialiased overflow-x-hidden transition-colors duration-300">
+
+    <!-- ========================================== -->
+    <!-- NAVBAR                                     -->
+    <!-- ========================================== -->
+    <nav class="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 sticky top-0 z-40 shadow-sm transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer">
+                    <span class="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">SPORTIFY<span class="text-brand-orange">.</span></span>
+                    <span class="ml-2 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Admin</span>
+                </div>
+                
+                <!-- Links -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" class="text-sm font-medium text-gray-900 dark:text-white hover:text-brand-orange dark:hover:text-brand-orange">Beranda</a>
+                    <a href="#" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-brand-orange dark:hover:text-brand-orange">Katalog</a>
+                    <a href="#" class="text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-brand-orange dark:hover:text-brand-orange">Tentang</a>
+                </div>
+                
+                <!-- Icons -->
+                <div class="flex items-center gap-5 relative">
+                    <!-- Toggle Dark Mode -->
+                    <button id="dark-mode-toggle" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                        <i id="theme-icon" class="fas fa-moon text-lg"></i>
+                    </button>
+                    <!-- Cart -->
+                    <button class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors relative">
+                        <i class="fas fa-shopping-cart text-lg"></i>
+                        <span class="absolute -top-1 -right-2 bg-brand-orange text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    <!-- Profile & Dropdown -->
+                    <div class="relative">
+                        <button id="profile-btn" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors focus:outline-none">
+                            <i class="fas fa-user-circle text-xl"></i>
+                        </button>
+                        <!-- Dropdown Menu -->
+                        <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-100 dark:border-gray-700 hidden py-1 z-50">
+                            <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+                                <p class="text-sm font-bold text-gray-900 dark:text-white">Halo, Admin</p>
+                                <p class="text-[10px] text-gray-500 dark:text-gray-400">admin@sportify.com</p>
+                            </div>
+                            <a href="#" class="block px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Pengaturan Akun</a>
+                            <a href="#" class="block px-4 py-2.5 text-sm text-red-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-t border-gray-50 dark:border-gray-700/50">Keluar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- HERO SECTION                               -->
+    <!-- ========================================== -->
+    <header class="bg-brand-dark relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 flex flex-col md:flex-row items-center relative z-10">
+            <!-- Hero Text -->
+            <div class="md:w-1/2 z-10 text-center md:text-left mb-10 md:mb-0">
+                <h2 class="text-gray-300 font-medium text-xl md:text-2xl mb-2 tracking-wide uppercase">GEL-KAYANO™ 33</h2>
+                <h1 class="text-4xl md:text-6xl font-semibold text-white leading-tight mb-8">
+                    More <span class="text-gray-400">comfort</span><br>
+                    to move body<br>
+                    and mind
+                </h1>
+                <button class="bg-white text-brand-dark hover:bg-gray-100 font-bold py-3.5 px-8 rounded-full shadow-lg transition-transform hover:scale-105">
+                    Shop Now
+                </button>
+            </div>
+            <!-- Hero Image -->
+            <div class="md:w-1/2 relative z-10 flex justify-center drop-shadow-2xl">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80" alt="Running Shoe Placeholder" class="rounded-2xl shadow-2xl rotate-[-10deg] transform hover:rotate-0 transition-transform duration-500 max-w-full h-auto border-4 border-white/10">
+            </div>
+            <!-- Decor -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-brand-orange opacity-20 blur-3xl"></div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- PRODUCT CATALOG SECTION                    -->
+    <!-- ========================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 min-h-[500px]">
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Koleksi Terbaru</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Kelola katalog produk Anda di sini.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openProductModal()" class="bg-brand-orange hover:bg-orange-600 text-white font-medium py-2.5 px-5 rounded-lg text-sm transition-colors flex items-center gap-2 shadow-sm shadow-orange-500/30">
+                    <i class="fas fa-plus"></i> Tambah Produk
+                </button>
+            </div>
+        </div>
+
+        <!-- Product Grid Container (Populated by JS) -->
+        <div id="product-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Cards will be injected here -->
+        </div>
+        
+        <!-- Empty State (Hidden by default) -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4 text-gray-400 dark:text-gray-500">
+                <i class="fas fa-box-open text-3xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Belum ada produk</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 max-w-sm mt-2">Katalog masih kosong. Silakan klik tombol "Tambah Produk" untuk mulai mengelola etalase toko Anda.</p>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- FOOTER                                     -->
+    <!-- ========================================== -->
+    <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 pt-16 pb-8 mt-10 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-16">
+                <!-- Sumber Daya -->
+                <div>
+                    <h4 class="font-bold text-gray-900 dark:text-white mb-6">Sumber Daya</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 dark:text-gray-400">
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Cari Toko</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Jadi Member</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Pencari Sepatu Lari</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">SPORTIFY Coaching</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Majalah</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Diskon Pelajar</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Kirim Masukan</a></li>
+                    </ul>
+                </div>
+                <!-- Bantuan -->
+                <div>
+                    <h4 class="font-bold text-gray-900 dark:text-white mb-6">Bantuan</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 dark:text-gray-400">
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Dapatkan Bantuan</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Status Pesanan</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Pengiriman</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Pengembalian</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Opsi Pembayaran</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Hubungi Kami</a></li>
+                    </ul>
+                </div>
+                <!-- Perusahaan -->
+                <div>
+                    <h4 class="font-bold text-gray-900 dark:text-white mb-6">Perusahaan</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 dark:text-gray-400">
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Tentang SPORTIFY</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Berita</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Karier</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Investor</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Keberlanjutan</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Dampak Sosial</a></li>
+                        <li><a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Laporkan Masalah</a></li>
+                    </ul>
+                </div>
+                <!-- Region -->
+                <div class="flex justify-start md:justify-end">
+                    <a href="#" class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                        <i class="fas fa-globe text-base mt-0.5"></i>
+                        <span>Indonesia</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pt-8 border-t border-gray-200 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400 space-y-4 lg:space-y-0">
+                <p>© 2026 SPORTIFY, Inc. Hak cipta dilindungi undang-undang.</p>
+                <div class="flex flex-wrap gap-4 lg:gap-6">
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors flex items-center gap-1">Panduan <i class="fas fa-chevron-down text-[10px]"></i></a>
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Syarat Penjualan</a>
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Syarat Penggunaan</a>
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Kebijakan Privasi SPORTIFY</a>
+                    <a href="#" class="hover:text-gray-900 dark:hover:text-white transition-colors">Pengaturan Privasi</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- CUSTOM MODALS (Overlay)                    -->
+    <!-- ========================================== -->
+    <div id="modal-overlay" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity flex justify-center items-center p-4 overflow-y-auto">
+        
+        <!-- 1. Form Product Modal (Add/Edit) -->
+        <div id="product-modal" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+                <h3 id="product-modal-title" class="text-lg font-bold text-gray-900 dark:text-white">Tambah Produk</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="product-form" onsubmit="handleProductSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama Produk *</label>
+                    <input type="text" id="prod-name" required placeholder="Contoh: Haze Vision 1.0" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Kategori *</label>
+                    <input type="text" id="prod-category" required placeholder="Contoh: Daily Trainer" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Harga Asli (Rp) *</label>
+                    <input type="number" id="prod-price" required min="0" placeholder="Contoh: 549000" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">URL Gambar</label>
+                    <input type="url" id="prod-image" placeholder="https://..." class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors">
+                    <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Kosongkan untuk menggunakan gambar placeholder.</p>
+                </div>
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-100 dark:border-gray-700 mt-6">
+                    <button type="button" onclick="closeModals()" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-orange text-white text-sm font-medium rounded-lg hover:bg-orange-600 transition-colors">Simpan</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2. Set Discount Modal -->
+        <div id="discount-modal" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm transform scale-95 transition-transform overflow-hidden p-6">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Set Diskon Produk</h3>
+                <button onclick="closeModals()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"><i class="fas fa-times"></i></button>
+            </div>
+            <p id="discount-prod-name" class="text-sm font-medium text-brand-orange mb-4">Nama Produk</p>
+            
+            <form onsubmit="handleDiscountSubmit(event)">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Persentase Diskon (%) *</label>
+                <input type="number" id="discount-percent" required min="0" max="100" placeholder="0 - 100" class="w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange transition-colors mb-6">
+                
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="handleResetDiscount()" class="px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm font-medium rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">Reset</button>
+                    <button type="button" onclick="closeModals()" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">Terapkan</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. Detail Product Modal -->
+        <div id="detail-modal" class="hidden bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform overflow-hidden relative">
+            <button onclick="closeModals()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-white dark:bg-gray-800 rounded-full w-8 h-8 flex items-center justify-center z-10 shadow-sm transition-colors"><i class="fas fa-times"></i></button>
+            
+            <div class="w-full h-48 bg-gray-50 dark:bg-gray-700 flex items-center justify-center p-4 border-b border-gray-100 dark:border-gray-600 relative">
+                <!-- Discount Badge -->
+                <div id="detail-badge" class="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded hidden"></div>
+                <img id="detail-img" src="" alt="" class="h-full object-contain mix-blend-multiply dark:mix-blend-normal drop-shadow-md">
+            </div>
+            <div class="p-6">
+                <span id="detail-cat" class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Kategori</span>
+                <h3 id="detail-name" class="text-xl font-bold text-gray-900 dark:text-white mt-1 mb-6">Nama Produk</h3>
+                
+                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 space-y-3 border border-gray-100 dark:border-gray-700">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Harga Asli</span>
+                        <span id="detail-price-ori" class="text-sm font-medium text-gray-900 dark:text-gray-300">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-gray-600">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Diskon Diterapkan</span>
+                        <span id="detail-price-disc" class="text-sm font-bold text-red-500 dark:text-red-400">0%</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-base font-bold text-gray-900 dark:text-white">Harga Akhir</span>
+                        <span id="detail-price-final" class="text-lg font-bold text-brand-orange">Rp 0</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex justify-end">
+                    <button onclick="closeModals()" class="w-full px-4 py-2.5 bg-gray-900 dark:bg-gray-700 text-white text-sm font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-colors">Tutup Detail</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification (Bottom Right) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-5 py-3 rounded-lg shadow-2xl flex items-center gap-3 border-l-4 border-brand-orange">
+        <i class="fas fa-check-circle text-green-400"></i>
+        <span id="toast-msg" class="text-sm font-medium">Berhasil!</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APP LOGIC                       -->
+    <!-- ========================================== -->
+    <script>
+        // --- State Management ---
+        let products = [
+            {
+                id: 1,
+                name: 'Haze Vision 1.0',
+                category: 'Daily Trainer',
+                originalPrice: 549000,
+                discountPercent: 0,
+                image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 2,
+                name: 'Enerpro Zenith',
+                category: 'Marathon / Long Run',
+                originalPrice: 699000,
+                discountPercent: 15,
+                image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 3,
+                name: 'Gel-Kayano™ 33',
+                category: 'Premium Running',
+                originalPrice: 2599000,
+                discountPercent: 10,
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80'
+            }
+        ];
+
+        let currentEditId = null; // null = Add Mode, number = Edit Mode
+        let currentTargetId = null; // Digunakan untuk modal diskon/detail
+
+        const fallbackImg = 'https://placehold.co/400x400/f3f4f6/a1a1aa?text=No+Image';
+
+        // --- Core Functions ---
+        
+        // Format Currency
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        };
+
+        // Render Product Grid
+        const renderProducts = () => {
+            const container = document.getElementById('product-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            container.innerHTML = ''; // Kosongkan DOM
+
+            if (products.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                container.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+
+            products.forEach(p => {
+                const finalPrice = p.originalPrice - (p.originalPrice * (p.discountPercent / 100));
+                
+                // Harga HTML Logic
+                let priceHTML = '';
+                if (p.discountPercent > 0) {
+                    priceHTML = `
+                        <div class="text-xs text-gray-400 dark:text-gray-500 line-through mb-0.5">${formatRupiah(p.originalPrice)}</div>
+                        <div class="font-bold text-brand-orange text-lg">${formatRupiah(finalPrice)}</div>
+                    `;
+                } else {
+                    priceHTML = `<div class="font-bold text-gray-900 dark:text-white text-lg mt-4">${formatRupiah(p.originalPrice)}</div>`;
+                }
+
+                // Discount Badge Logic
+                const badgeHTML = p.discountPercent > 0 
+                    ? `<div class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm z-10">-${p.discountPercent}%</div>` 
+                    : '';
+
+                // Card Template
+                const card = document.createElement('div');
+                card.className = 'product-card bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col transition-colors duration-300';
+                card.innerHTML = `
+                    <div class="relative w-full aspect-square bg-gray-50 dark:bg-gray-700 p-6 flex items-center justify-center border-b border-gray-100 dark:border-gray-700">
+                        ${badgeHTML}
+                        <img src="${p.image || fallbackImg}" alt="${p.name}" class="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal drop-shadow-md" onerror="this.src='${fallbackImg}'">
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">${p.category}</p>
+                            <h3 class="font-bold text-gray-900 dark:text-white text-base leading-tight mb-2">${p.name}</h3>
+                            <div class="mb-4">
+                                ${priceHTML}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Admin Action Bar Permanent di setiap Card -->
+                    <div class="bg-gray-100/80 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700 px-4 py-3 flex justify-between items-center gap-2">
+                        <button onclick="openDetailModal(${p.id})" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors flex items-center gap-1 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded">
+                            <i class="fas fa-info-circle"></i> Detail
+                        </button>
+                        <div class="flex gap-1.5">
+                            <button onclick="openDiscountModal(${p.id})" title="Set Diskon" class="w-7 h-7 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-white bg-white dark:bg-gray-700 hover:bg-brand-orange dark:hover:bg-brand-orange border border-gray-200 dark:border-gray-600 hover:border-brand-orange rounded transition-all shadow-sm">
+                                <i class="fas fa-tags text-[11px]"></i>
+                            </button>
+                            <button onclick="openProductModal(${p.id})" title="Edit" class="w-7 h-7 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-white bg-white dark:bg-gray-700 hover:bg-blue-500 dark:hover:bg-blue-500 border border-gray-200 dark:border-gray-600 hover:border-blue-500 rounded transition-all shadow-sm">
+                                <i class="fas fa-pencil-alt text-[11px]"></i>
+                            </button>
+                            <button onclick="handleDelete(${p.id})" title="Hapus" class="w-7 h-7 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-white bg-white dark:bg-gray-700 hover:bg-red-500 dark:hover:bg-red-500 border border-gray-200 dark:border-gray-600 hover:border-red-500 rounded transition-all shadow-sm">
+                                <i class="fas fa-trash text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        };
+
+        // --- Modal System ---
+        const overlay = document.getElementById('modal-overlay');
+        
+        const openModal = (modalId) => {
+            // Sembunyikan semua modal
+            ['product-modal', 'discount-modal', 'detail-modal'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('scale-100');
+            });
+            
+            // Tampilkan overlay & modal target
+            overlay.classList.remove('hidden');
+            document.body.classList.add('modal-open');
+            
+            // Animasi masuk
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                overlay.classList.add('opacity-100');
+                
+                const target = document.getElementById(modalId);
+                target.classList.remove('hidden');
+                setTimeout(() => {
+                    target.classList.remove('scale-95');
+                    target.classList.add('scale-100');
+                }, 10);
+            }, 10);
+        };
+
+        const closeModals = () => {
+            // Animasi keluar
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            
+            ['product-modal', 'discount-modal', 'detail-modal'].forEach(id => {
+                document.getElementById(id).classList.remove('scale-100');
+                document.getElementById(id).classList.add('scale-95');
+            });
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                document.body.classList.remove('modal-open');
+            }, 300); // durasi transisi tailwind default
+        };
+
+        // Tutup modal jika klik area luar form (overlay)
+        overlay.addEventListener('click', (e) => {
+            if(e.target === overlay) closeModals();
+        });
+
+        // --- Form Handlers ---
+        
+        // Modal Tambah / Edit Produk
+        const openProductModal = (id = null) => {
+            currentEditId = id;
+            const titleEl = document.getElementById('product-modal-title');
+            
+            if (id) {
+                // Mode Edit
+                const product = products.find(p => p.id === id);
+                titleEl.textContent = 'Edit Produk';
+                document.getElementById('prod-name').value = product.name;
+                document.getElementById('prod-category').value = product.category;
+                document.getElementById('prod-price').value = product.originalPrice;
+                document.getElementById('prod-image').value = product.image;
+            } else {
+                // Mode Tambah
+                titleEl.textContent = 'Tambah Produk Baru';
+                document.getElementById('product-form').reset();
+            }
+            openModal('product-modal');
+        };
+
+        const handleProductSubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value;
+            const category = document.getElementById('prod-category').value;
+            const price = parseInt(document.getElementById('prod-price').value);
+            const image = document.getElementById('prod-image').value;
+
+            if (currentEditId) {
+                // Update existing
+                const index = products.findIndex(p => p.id === currentEditId);
+                products[index].name = name;
+                products[index].category = category;
+                products[index].originalPrice = price;
+                products[index].image = image;
+                showToast('Produk berhasil diperbarui!');
+            } else {
+                // Create new
+                const newProduct = {
+                    id: Date.now(),
+                    name: name,
+                    category: category,
+                    originalPrice: price,
+                    discountPercent: 0,
+                    image: image
+                };
+                products.push(newProduct);
+                showToast('Produk baru berhasil ditambahkan!');
+            }
+
+            closeModals();
+            renderProducts();
+        };
+
+        // Modal Set Diskon
+        const openDiscountModal = (id) => {
+            currentTargetId = id;
+            const product = products.find(p => p.id === id);
+            
+            document.getElementById('discount-prod-name').textContent = product.name;
+            document.getElementById('discount-percent').value = product.discountPercent;
+            
+            openModal('discount-modal');
+        };
+
+        const handleDiscountSubmit = (e) => {
+            e.preventDefault();
+            const discount = parseInt(document.getElementById('discount-percent').value);
+            
+            if (currentTargetId) {
+                const index = products.findIndex(p => p.id === currentTargetId);
+                products[index].discountPercent = discount;
+                
+                showToast(`Diskon ${discount}% berhasil diterapkan.`);
+                closeModals();
+                renderProducts();
+            }
+        };
+
+        const handleResetDiscount = () => {
+            if (currentTargetId) {
+                const index = products.findIndex(p => p.id === currentTargetId);
+                products[index].discountPercent = 0;
+                
+                showToast(`Diskon berhasil direset.`);
+                closeModals();
+                renderProducts();
+            }
+        };
+
+        // Modal Detail Produk
+        const openDetailModal = (id) => {
+            const product = products.find(p => p.id === id);
+            const finalPrice = product.originalPrice - (product.originalPrice * (product.discountPercent / 100));
+            
+            document.getElementById('detail-img').src = product.image || fallbackImg;
+            document.getElementById('detail-cat').textContent = product.category;
+            document.getElementById('detail-name').textContent = product.name;
+            document.getElementById('detail-price-ori').textContent = formatRupiah(product.originalPrice);
+            
+            const badge = document.getElementById('detail-badge');
+            const discEl = document.getElementById('detail-price-disc');
+            const oriEl = document.getElementById('detail-price-ori');
+            
+            if (product.discountPercent > 0) {
+                badge.textContent = `-${product.discountPercent}%`;
+                badge.classList.remove('hidden');
+                discEl.textContent = `${product.discountPercent}% OFF`;
+                discEl.classList.remove('text-gray-400');
+                discEl.classList.add('text-red-500', 'dark:text-red-400');
+                oriEl.classList.add('line-through', 'text-gray-400');
+            } else {
+                badge.classList.add('hidden');
+                discEl.textContent = `Tidak ada`;
+                discEl.classList.remove('text-red-500', 'dark:text-red-400');
+                discEl.classList.add('text-gray-400');
+                oriEl.classList.remove('line-through', 'text-gray-400');
+            }
+            
+            document.getElementById('detail-price-final').textContent = formatRupiah(finalPrice);
+            
+            openModal('detail-modal');
+        };
+
+        // Delete Handler (Langsung eksekusi dengan Toast, tanpa confirm native)
+        const handleDelete = (id) => {
+            const product = products.find(p => p.id === id);
+            products = products.filter(p => p.id !== id);
+            renderProducts();
+            showToast(`"${product.name}" telah dihapus.`);
+        };
+
+        // Toast Notification System
+        let toastTimeout;
+        const showToast = (message) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            
+            clearTimeout(toastTimeout);
+            
+            // Show
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            // Hide after 3 seconds
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        };
+
+        // --- Theme & Profile Logic ---
+        const htmlTag = document.documentElement;
+        const themeToggleBtn = document.getElementById('dark-mode-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        // Check local storage or system preference
+        const initTheme = () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlTag.classList.add('dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+        };
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlTag.classList.toggle('dark');
+            const isDark = htmlTag.classList.contains('dark');
+            
+            if (isDark) {
+                localStorage.setItem('theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        });
+
+        // Profile Dropdown Toggle
+        const profileBtn = document.getElementById('profile-btn');
+        const profileDropdown = document.getElementById('profile-dropdown');
+
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.classList.toggle('hidden');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.add('hidden');
+            }
+        });
+
+        // Inisialisasi awal
+        window.onload = () => {
+            initTheme();
+            renderProducts();
+        };
+        
+    </script>
+</body>
+</html>
