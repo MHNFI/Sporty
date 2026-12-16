@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SPORTIFY Admin</title>
+    <link rel="stylesheet" href="../assetss/css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">SPORTIFY<span>.</span> Admin</div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="kelola_produk.html"><i class="fas fa-box"></i> Kelola Katalog</a></li>
+            <li><a href="kelola_diskon.html"><i class="fas fa-tags"></i> Kelola Diskon</a></li>
+            <li><a href="../../index.html"><i class="fas fa-store"></i> Lihat Toko</a></li>
+            <li><a href="../../login.html" id="btn-logout"><i class="fas fa-sign-out-alt"></i> Keluar</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h2>Dashboard Overview</h2>
+            <div class="admin-profile">
+                <i class="fas fa-user-circle"></i> Halo, Admin!
+            </div>
+        </header>
+
+        <section class="crud-area">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Produk</div>
+                    <div class="stat-value" id="stat-total-produk">0</div>
+                </div>
+                <div class="stat-card teal">
+                    <div class="stat-label">Total Stok Tersedia</div>
+                    <div class="stat-value" id="stat-total-stok">0</div>
+                </div>
+                <div class="stat-card rose">
+                    <div class="stat-label">Produk Sedang Diskon</div>
+                    <div class="stat-value" id="stat-total-diskon">0</div>
+                </div>
+                <div class="stat-card amber">
+                    <div class="stat-label">Item di Keranjang</div>
+                    <div class="stat-value" id="stat-total-cart">0</div>
+                </div>
+            </div>
+
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+                <div class="card-box">
+                    <h3 style="margin-bottom: 8px;">Kelola Katalog Sepatu</h3>
+                    <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
+                        Tambah, ubah harga, stok, atau hapus produk. Perubahan langsung tersinkronisasi ke halaman utama.
+                    </p>
+                    <a href="kelola_produk.html" class="btn btn-tambah"><i class="fas fa-box"></i> Buka Katalog</a>
+                </div>
+
+                <div class="card-box">
+                    <h3 style="margin-bottom: 8px;">Kelola Diskon & Promo</h3>
+                    <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
+                        Pasang atau ubah persentase diskon produk. Harga di katalog, detail, dan keranjang otomatis terupdate.
+                    </p>
+                    <a href="kelola_diskon.html" class="btn btn-rose"><i class="fas fa-tags"></i> Buka Diskon</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="admin-toast"></div>
+    <script src="../../store.js"></script>
+    <script src="../assetss/js/admin.js"></script>
+</body>
+</html>

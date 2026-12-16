@@ -1,38 +1,38 @@
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
-const loginAdmin = (req, res) => {
-    const { username, password } = req.body;
+const login = (req, res) => {
+    const { username, password } = req.body || {};
+    if (!username || !password) {
+        return res.status(400).json({ status: 'fail', message: 'Username dan password wajib diisi.' });
+    }
 
-    // Cek ketersediaan akun di database MySQL Laragon
-    const sql = "SELECT * FROM tb_user WHERE username = ? AND password = ?";
-    
-    db.query(sql, [username, password], (err, results) => {
+    db.query('SELECT * FROM tb_user WHERE username = ?', [username], async (err, results) => {
         if (err) {
-            return res.status(500).json({ status: "error", message: "Gagal terhubung ke database" });
-        }
-
-        if (results.length === 0) {
-            return res.status(401).json({ status: "fail", message: "Username atau password salah!" });
+            console.error(err);
+            return res.status(500).json({ status: 'error', message: 'Gagal terhubung ke database' });
         }
 
         const user = results[0];
-
-        // Memastikan akun yang login benar-benar punya role Admin
-        if (user.role !== 'admin') {
-            return res.status(403).json({ status: "fail", message: "Akses ditolak! Akun kamu bukan Admin." });
+        const cocok = user && await bcrypt.compare(password, user.password);
+        if (!cocok) {
+            return res.status(401).json({ status: 'fail', message: 'Username atau password salah!' });
         }
 
-        // Mengirim respons sukses beserta data role ke Front-end
+        const token = jwt.sign(
+            { id: user.id, username: user.username, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES || '8h' }
+        );
+
         res.status(200).json({
-            status: "success",
-            message: "Login Admin berhasil!",
-            data: {
-                id: user.id,
-                username: user.username,
-                role: user.role
-            }
+            status: 'success',
+            message: `Login ${user.role} berhasil!`,
+            token,
+            data: { id: user.id, username: user.username, role: user.role }
         });
     });
 };
 
-module.exports = { loginAdmin };
+module.exports = { login, loginAdmin: login };

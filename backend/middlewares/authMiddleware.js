@@ -1,17 +1,37 @@
-// Satpam verifikasi akses khusus Admin
-const verifikasiAdmin = (req, res, next) => {
-    // Front-end bakal menyelipkan header 'x-role-akses' saat nge-request fitur CRUD Admin
-    const roleHeader = req.headers['x-role-akses'];
+const jwt = require('jsonwebtoken');
 
-    if (!roleHeader || roleHeader !== 'admin') {
-        return res.status(403).json({ 
-            status: "fail", 
-            message: "Akses ditolak! Kamu harus login sebagai Admin untuk melakukan aksi ini." 
-        });
+// Verifikasi token JWT dari header "Authorization: Bearer <token>".
+// Role diambil dari token yang ditandatangani server, bukan dari header yang bisa dipalsukan.
+const verifikasiRole = (role, pesanAksesDitolak) => (req, res, next) => {
+    const auth = req.headers['authorization'] || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
+
+    if (!token) {
+        return res.status(401).json({ status: 'fail', message: 'Silakan login terlebih dahulu.' });
     }
 
-    // Lanjut ke Controller CRUD kalau role terbukti Admin
+    let payload;
+    try {
+        payload = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+        return res.status(401).json({ status: 'fail', message: 'Sesi berakhir, silakan login ulang.' });
+    }
+
+    if (payload.role !== role) {
+        return res.status(403).json({ status: 'fail', message: pesanAksesDitolak });
+    }
+
+    req.user = payload;
     next();
 };
 
-module.exports = { verifikasiAdmin };
+const verifikasiAdmin = verifikasiRole(
+    'admin',
+    'Akses ditolak! Hanya Admin yang boleh melakukan aksi ini.'
+);
+const verifikasiUser = verifikasiRole(
+    'user',
+    'Akses ditolak! Hanya pelanggan yang boleh mengakses bagian ini.'
+);
+
+module.exports = { verifikasiAdmin, verifikasiUser };

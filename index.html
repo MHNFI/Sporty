@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPORTIFY | Run Beyond Your Limits</title>
-    <!-- Menghubungkan file CSS eksternal -->
     <link rel="stylesheet" href="style.css">
-    <!-- Font Awesome untuk Icon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -14,189 +12,238 @@
     <!-- Header & Navigasi -->
     <header class="header">
         <div class="nav-container">
-            <a href="#" class="logo">SPORTIFY.</a>
-            
-            <nav class="nav-menu">
+            <a href="index.html" class="logo">SPORTIFY<span class="text-orange">.</span></a>
+
+            <nav class="nav-menu" id="nav-menu">
                 <a href="#hero">Beranda</a>
                 <a href="#katalog">Katalog</a>
                 <a href="#about">Tentang</a>
             </nav>
 
-            <!-- Bagian navigasi ikon yang sudah dibersihkan (TIDAK DUPLIKAT) -->
             <div class="nav-icons">
-                <!-- Ikon Filter dihapus dari sini -->
-                <button aria-label="Dark Mode Toggle" class="icon-btn" id="theme-toggle" title="Ubah Tema"><i class="fas fa-moon"></i></button>
-                <button aria-label="Cart" class="icon-btn" title="Keranjang"><i class="fas fa-shopping-cart"></i></button>
-                
-                <!-- Ikon Akun ditambahkan di posisi paling kanan (pada mode desktop) -->
-                <button aria-label="Akun" class="icon-btn" title="Akun Pengguna"><i class="fas fa-user"></i></button>
-                
-                <!-- Hamburger menu (Hanya muncul di Mobile/HP) -->
-                <button aria-label="Menu" class="icon-btn hamburger" id="menu-toggle" title="Menu"><i class="fas fa-bars"></i></button>
+                <button aria-label="Dark Mode Toggle" class="icon-btn" id="theme-toggle" title="Ubah Tema">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button aria-label="Keranjang Belanja" class="icon-btn cart-trigger" id="cart-toggle" title="Keranjang">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cart-count">0</span>
+                </button>
+                <a href="login.html" aria-label="Akun" class="icon-btn" title="Akun Pengguna">
+                    <i class="fas fa-user"></i>
+                </a>
+                <button aria-label="Menu" class="icon-btn hamburger" id="menu-toggle" title="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Overlay Latar Belakang Gelap ketika Filter Aktif -->
-    <div class="filter-backdrop" id="filter-backdrop"></div>
+    <!-- Backdrop untuk Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
 
-    <!-- Sidebar Filter Drawer ( off-canvas kanan dari atas ke bawah ) -->
-    <aside class="filter-sidebar" id="filter-sidebar">
-        <div class="filter-header">
+    <!-- Sidebar Filter Drawer -->
+    <aside class="side-drawer" id="filter-sidebar" aria-label="Filter Produk">
+        <div class="drawer-header">
             <h3>Filter Produk</h3>
-            <button class="close-filter" id="close-filter" aria-label="Tutup Filter"><i class="fas fa-times"></i></button>
+            <button class="close-drawer" id="close-filter" aria-label="Tutup Filter"><i class="fas fa-times"></i></button>
         </div>
-        
-        <div class="filter-body">
+
+        <div class="drawer-body">
             <div class="filter-group">
                 <h4>Merek</h4>
-                <label><input type="checkbox"> Mills</label>
-                <label><input type="checkbox"> 910 Nineten</label>
-                <label><input type="checkbox"> Nike</label>
-                <label><input type="checkbox"> Adidas</label>
+                <label><input type="checkbox" name="brand" value="Mills"> Mills</label>
+                <label><input type="checkbox" name="brand" value="910 Nineten"> 910 Nineten</label>
+                <label><input type="checkbox" name="brand" value="Nike"> Nike</label>
+                <label><input type="checkbox" name="brand" value="Adidas"> Adidas</label>
             </div>
 
             <div class="filter-group">
                 <h4>Kategori</h4>
-                <label><input type="checkbox"> Daily Trainer</label>
-                <label><input type="checkbox"> Marathon / Race</label>
-                <label><input type="checkbox"> Trail Running</label>
+                <label><input type="checkbox" name="category" value="Daily Trainer"> Daily Trainer</label>
+                <label><input type="checkbox" name="category" value="Marathon / Race"> Marathon / Race</label>
+                <label><input type="checkbox" name="category" value="Trail Running"> Trail Running</label>
             </div>
 
             <div class="filter-group">
                 <h4>Ukuran</h4>
-                <div class="size-grid">
-                    <button class="size-btn">39</button>
-                    <button class="size-btn active">40</button>
-                    <button class="size-btn">41</button>
-                    <button class="size-btn">42</button>
-                    <button class="size-btn">43</button>
+                <div class="size-grid" id="filter-size-grid">
+                    <button type="button" class="size-btn" data-size="39">39</button>
+                    <button type="button" class="size-btn" data-size="40">40</button>
+                    <button type="button" class="size-btn" data-size="41">41</button>
+                    <button type="button" class="size-btn" data-size="42">42</button>
+                    <button type="button" class="size-btn" data-size="43">43</button>
                 </div>
             </div>
+        </div>
+
+        <div class="drawer-footer">
+            <button type="button" class="btn btn-outline w-100" id="reset-filter-btn">Reset Filter</button>
+        </div>
+    </aside>
+
+    <!-- Sidebar Cart Drawer -->
+    <aside class="side-drawer" id="cart-drawer" aria-label="Keranjang Belanja">
+        <div class="drawer-header">
+            <h3>Keranjang (<span id="drawer-cart-count">0</span>)</h3>
+            <button class="close-drawer" id="close-cart" aria-label="Tutup Keranjang"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="drawer-body cart-items-list" id="cart-items-container">
+            <!-- Diisi dinamis oleh script.js -->
+        </div>
+
+        <div class="drawer-footer cart-footer">
+            <div class="cart-summary-row">
+                <span>Subtotal</span>
+                <strong id="cart-subtotal">Rp 0</strong>
+            </div>
+            <p class="cart-note">Harga otomatis mengikuti diskon terbaru yang berlaku.</p>
+            <button type="button" class="btn btn-primary w-100" id="checkout-btn">Lanjut ke Pembayaran</button>
         </div>
     </aside>
 
     <main>
-        <!-- Hero Section -->
+        <!-- Hero Banner Slider -->
         <section id="hero" class="hero">
-            <div class="hero-image">
-                <!-- Banner Utama -->
-                <img src="assets/banner-utama.jpg" alt="Sepatu Lari Premium">
+            <div class="hero-slider" id="hero-slider">
+                <div class="slider-track" id="slider-track">
+                    <div class="slide">
+                        <img src="frontend/assetss/img/banner-utama.jpg" alt="Koleksi Sepatu Lari Premium SPORTIFY">
+                        <div class="slide-overlay">
+                            <span class="slide-tag">NEW SEASON 2026</span>
+                            <h1>Run Beyond Your Limits</h1>
+                            <p>Performa maksimal dengan teknologi bantalan responsif untuk setiap langkah Anda.</p>
+                            <a href="#katalog" class="btn btn-primary">Jelajahi Katalog</a>
+                        </div>
+                    </div>
+                    <div class="slide">
+                        <img src="assets/sepatu-1.jpg" alt="Haze Vision 1.0 Daily Trainer">
+                        <div class="slide-overlay">
+                            <span class="slide-tag">BEST SELLER</span>
+                            <h1>Haze Vision 1.0</h1>
+                            <p>Ringan, breathable, dan siap menemani latihan harian Anda.</p>
+                            <a href="#katalog" class="btn btn-primary">Lihat Produk</a>
+                        </div>
+                    </div>
+                    <div class="slide">
+                        <img src="assets/sepatu-2.jpg" alt="Enerpro Zenith Marathon">
+                        <div class="slide-overlay">
+                            <span class="slide-tag">RACE READY</span>
+                            <h1>Enerpro Zenith</h1>
+                            <p>Dirancang khusus untuk kecepatan dan efisiensi energi di hari perlombaan.</p>
+                            <a href="#katalog" class="btn btn-primary">Belanja Sekarang</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panah Navigasi Manual -->
+                <button type="button" class="slider-arrow slider-prev" id="slider-prev" aria-label="Slide Sebelumnya">&#10094;</button>
+                <button type="button" class="slider-arrow slider-next" id="slider-next" aria-label="Slide Berikutnya">&#10095;</button>
+
+                <!-- Indikator Dots -->
+                <div class="slider-dots" id="slider-dots" aria-label="Navigasi Slide"></div>
             </div>
         </section>
 
         <!-- Katalog Area -->
         <section id="katalog" class="section-padding bg-light">
-            <div class="container catalog-layout">
-                
-                <div class="product-area">
-                    <div class="product-header">
+            <div class="container">
+                <div class="product-header">
+                    <div>
                         <h2>Koleksi Terbaru</h2>
-                        <!-- Tombol Filter di halaman juga bisa membuka drawer yang sama -->
+                        <p class="section-subtitle" id="catalog-count-label">Menampilkan semua produk</p>
+                    </div>
+                    <div class="product-actions">
                         <button class="btn btn-outline" id="inline-filter-btn"><i class="fas fa-filter"></i> Filter</button>
                     </div>
+                </div>
 
-                    <!-- Grid Produk Desktop: 4 Kolom -->
-                    <div class="product-grid">
-                        
-                        <!-- Produk 1 -->
-                        <div class="product-card">
-                            <div class="product-image">
-                                <img src="assets/sepatu-1.jpg" alt="Haze Vision 1.0">
-                                <button class="wishlist-btn"><i class="far fa-heart"></i></button>
-                            </div>
-                            <div class="product-info">
-                                <h3>Haze Vision 1.0</h3>
-                                <p class="category">Daily Trainer</p>
-                                <div class="price">Rp 549.000</div>
-                                <button class="btn btn-primary w-100">Beli</button>
-                            </div>
-                        </div>
+                <!-- Grid Produk -->
+                <div class="product-grid" id="product-grid">
+                    <!-- Diisi dinamis oleh script.js -->
+                </div>
+            </div>
+        </section>
 
-                        <!-- Produk 2 -->
-                        <div class="product-card">
-                            <div class="product-image">
-                                <img src="assets/sepatu-2.jpg" alt="Enerpro Zenith">
-                                <button class="wishlist-btn"><i class="far fa-heart"></i></button>
-                            </div>
-                            <div class="product-info">
-                                <h3>Enerpro Zenith</h3>
-                                <p class="category">Marathon / Long Run</p>
-                                <div class="price">Rp 699.000</div>
-                                <button class="btn btn-primary w-100">Beli</button>
-                            </div>
-                        </div>
-
-                    </div>
+        <!-- Tentang Section -->
+        <section id="about" class="section-padding">
+            <div class="container about-box">
+                <div>
+                    <h2>Tentang SPORTIFY<span class="text-orange">.</span></h2>
+                    <p>SPORTIFY menghadirkan kurasi sepatu lari terbaik untuk pelari pemula hingga maraton. Setiap produk terintegrasi langsung dengan sistem inventori dan promo real-time kami.</p>
                 </div>
             </div>
         </section>
     </main>
-<!-- Footer Section -->
+
+    <!-- Modal Detail Produk -->
+    <div class="modal-overlay" id="product-detail-modal" aria-hidden="true">
+        <div class="modal-card detail-modal-card">
+            <button type="button" class="modal-close-btn" id="close-detail-modal" aria-label="Tutup Detail"><i class="fas fa-times"></i></button>
+            <div class="detail-modal-grid">
+                <div class="detail-image-wrap">
+                    <img id="detail-img" src="" alt="Detail Produk">
+                    <span class="discount-badge" id="detail-discount-badge" style="display:none;"></span>
+                </div>
+                <div class="detail-info-wrap">
+                    <span class="detail-brand" id="detail-brand"></span>
+                    <h2 id="detail-name"></h2>
+                    <p class="detail-category" id="detail-category"></p>
+
+                    <div class="detail-price-box">
+                        <span class="detail-price-current" id="detail-price"></span>
+                        <span class="detail-price-old" id="detail-price-old" style="display:none;"></span>
+                    </div>
+
+                    <p class="detail-stock" id="detail-stock"></p>
+                    <p class="detail-desc" id="detail-desc"></p>
+
+                    <div class="detail-size-wrap">
+                        <label>Pilih Ukuran:</label>
+                        <div class="size-grid" id="detail-sizes"></div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100" id="detail-add-cart-btn">
+                        <i class="fas fa-shopping-cart"></i> Tambah ke Keranjang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast-notif" role="status" aria-live="polite"></div>
+
+    <!-- Footer Section -->
     <footer class="site-footer">
         <div class="container">
-            <!-- Bagian Atas Footer (Kolom Link & Lokasi) -->
             <div class="footer-top">
                 <div class="footer-col">
                     <h4>Sumber Daya</h4>
                     <ul>
-                        <li><a href="#">Cari Toko</a></li>
-                        <li><a href="#">Jadi Member</a></li>
-                        <li><a href="#">Pencari Sepatu Lari</a></li>
-                        <li><a href="#">SPORTIFY Coaching</a></li>
-                        <li><a href="#">Majalah</a></li>
-                        <li><a href="#">Diskon Pelajar</a></li>
-                        <li><a href="#">Kirim Masukan</a></li>
+                        <li><a href="#katalog">Katalog Sepatu</a></li>
+                        <li><a href="login.html">Akun Member</a></li>
                     </ul>
                 </div>
-                
                 <div class="footer-col">
                     <h4>Bantuan</h4>
                     <ul>
-                        <li><a href="#">Dapatkan Bantuan</a></li>
-                        <li><a href="#">Status Pesanan</a></li>
-                        <li><a href="#">Pengiriman</a></li>
-                        <li><a href="#">Pengembalian</a></li>
-                        <li><a href="#">Opsi Pembayaran</a></li>
-                        <li><a href="#">Hubungi Kami</a></li>
+                        <li><a href="#about">Tentang Kami</a></li>
+                        <li><a href="#katalog">Panduan Ukuran</a></li>
                     </ul>
                 </div>
-                
                 <div class="footer-col">
-                    <h4>Perusahaan</h4>
-                    <ul>
-                        <li><a href="#">Tentang SPORTIFY</a></li>
-                        <li><a href="#">Berita</a></li>
-                        <li><a href="#">Karier</a></li>
-                        <li><a href="#">Investor</a></li>
-                        <li><a href="#">Keberlanjutan</a></li>
-                        <li><a href="#">Dampak Sosial</a></li>
-                        <li><a href="#">Laporkan Masalah</a></li>
-                    </ul>
-                </div>
-                
-                <!-- Pilihan Lokasi di ujung kanan -->
-                <div class="footer-col footer-region">
-                    <a href="#" class="region-link"><i class="fas fa-globe"></i> Indonesia</a>
+                    <h4>SPORTIFY.</h4>
+                    <p class="footer-tagline">Run Beyond Your Limits. Tersinkronisasi real-time dengan katalog & promo admin.</p>
                 </div>
             </div>
-
-            <!-- Bagian Bawah Footer (Copyright & Link Legal) -->
             <div class="footer-bottom">
-                <div class="copyright">
-                    <p>&copy; 2026 SPORTIFY, Inc. Hak cipta dilindungi undang-undang.</p>
-                </div>
-                <ul class="legal-links">
-                    <li><a href="#">Panduan <i class="fas fa-chevron-down" style="font-size: 0.7em;"></i></a></li>
-                    <li><a href="#">Syarat Penjualan</a></li>
-                    <li><a href="#">Syarat Penggunaan</a></li>
-                    <li><a href="#">Kebijakan Privasi SPORTIFY</a></li>
-                    <li><a href="#">Pengaturan Privasi</a></li>
-                </ul>
+                <p>&copy; 2026 SPORTIFY. All rights reserved.</p>
             </div>
         </div>
     </footer>
-    <!-- Menghubungkan file JavaScript eksternal -->
+
+    <script src="store.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
